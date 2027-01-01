@@ -305,7 +305,7 @@ const POSES = {
   // Both feet down for an instant while she steps from one to the other
   change: mk({ hip: [0, .90, .04], tor: [.2, 0, 0], head: [.06, .2, 0], hl: [-.612, .090, -.190], hr: [.612, .090, -.190], w: .11 }),
   pancake: mk({ hip: [-.02, .50, .22], tor: [1.72, .10, 0], hk: .50, head: [-.10, .1, 0], hl: [-.120, .160, -.300], hr: [.120, .160, -.300], ...STL, fr: [1, -66, -34, .60, 30, 72], kn: .1 }),
-  donut: mk({ arch: .030, hip: [-.02, .955, .075], tor: [-.10, 0, .12], hp: .80, sp: .46, twist: -.62, hk: 0, head: [.52, -.34, .14], el: [1, 1.1, .1], ...STL, fr: [1, 161, 4, .815, 100, 8], gl: 1, gr: 1, er: [-.3, 1, -.2], wr: .20 }),
+  donut: mk({ arch: .055, hip: [-.02, .940, .165], tor: [.30, 0, .12], hp: 1.20, sp: .86, twist: -.55, hk: 0, head: [.66, -.34, .06], el: [1, 1.5, .75], ...STL, fr: [1, 174, 4, .765, 86, 8], gl: 1, gr: 1, er: [-.2, 1, -.1], wr: .20 }),
   haircut: mk({ arch: 0.040, hip: [.0, .955, -.07], tor: [-.70, 0, 0], hk: .35, head: [.30, 0, 0], ...STL, fr: [1, 146, 2, .66, 40, 12], gl: 1, gr: 1, el: [1, .4, -.2], er: [1, .4, -.2] }),
   // Down on one knee, chest to the sky
   knee: mk({ arch: 0.022, hip: [.0, .452, .06], tor: [-.50, .06, 0], hk: .10, head: [.12, .05, 0], hl: [-.615, .190, -.060], hr: [.615, .190, -.060], sl: [.02, 0, -.46, 0, .10, 0], fr: [1, 42, 2, .672, 77, 0], el: [.1, .05, 1], er: [.1, .05, 1], wr: .1 }),
@@ -331,4 +331,4 @@ Skater.prototype.grab = { L: ['R', -.016, -.160, -.090, 'foot', .3, 0, [0, -.085
 // A hand on the shin, just under the knee
 const GRAB_LEG = { L: Skater.prototype.grab.L, R: ['R', .034, -.060, .072, 'shin', .75] };
 // Both hands closed on the blade
-const GRAB_BLADE = { L: ['R', -.014, -.200, -.010, 'foot', .3, .34, [0, -.110, -.020]], R: ['R', .020, -.200, .030, 'foot', .3, -.12, [0, -.110, .010]] };
+const GRAB_BLADE = { L: ['R', -.014, -.200, -.010, 'foot', .3, .44, [0, -.110, -.020]], R: ['R', .020, -.200, .030, 'foot', .3, -.12, [0, -.110, .010]] };

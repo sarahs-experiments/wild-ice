@@ -66,7 +66,7 @@ function makePlace(R, scene, p) {
   if (slab.length) add(mergeGeos(slab), iceMat()); if (logs.length) add(mergeGeos(logs), new T.MeshStandardMaterial({ vertexColors: true, roughness: .95 }));
   if (p === 1) lanterns(G, W, at, onIce, add);
   // Where the letters float: one flowing line round the lake
-  W.letters = [...'WILDICE'].map((c, i) => { const a = -.5 + i / 7 * 6.283 + (i ? .15 : 0), r = [46, 57, 40, 60, 47, 58, 38][i]; let x = Math.sin(a) * r, z = -Math.cos(a) * r; for (const o of W.rocks) { const d = Math.hypot(x - o.x, z - o.z); if (d < o.r + 4) { x = o.x + (x - o.x) / d * (o.r + 4); z = o.z + (z - o.z) / d * (o.r + 4); } } return { c, x, z, y: [1.3, 1.9, 1.3, 1.9, 1.3, 2.0, 1.3][i] }; });
+  W.letters = [...'SKATE'].map((c, i) => { const a = -.5 + i / 5 * 6.283 + (i ? .15 : 0), r = [46, 57, 40, 60, 47][i]; let x = Math.sin(a) * r, z = -Math.cos(a) * r; for (const o of W.rocks) { const d = Math.hypot(x - o.x, z - o.z); if (d < o.r + 4) { x = o.x + (x - o.x) / d * (o.r + 4); z = o.z + (z - o.z) / d * (o.r + 4); } } return { c, x, z, y: [1.3, 1.9, 1.3, 1.9, 1.3][i] }; });
   return WORLD.list[p] = W;
 }
 function lanterns(G, W, at, onIce, add) {

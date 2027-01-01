@@ -46,7 +46,7 @@ function makeArena(R, scene, p) {
   const ic = canvasTex(1024, 2048, (x, w, H) => { x.clearRect(0, 0, w, H); const rib = (col, off, al) => { x.strokeStyle = col; x.globalAlpha = al; x.lineWidth = 74; x.lineCap = 'round'; x.beginPath(); for (let i = 0; i <= 90; i++) { const t = i / 90, X = w * (.5 + .33 * Math.sin(t * 6.2 + off)), Y = H * (.10 + .80 * t); i ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke(); }; if (p !== 5) { rib(css(h.board[0]), 0, .50); rib(css(h.board[1]), .16, .42); rib(css(h.board[2]), .32, .42); } x.globalAlpha = p === 5 ? .55 : .8; x.fillStyle = css(p === 5 ? h.board[2] : h.led[0].map(v => v * .5)); x.textAlign = 'center'; x.font = 'italic 500 150px "Bodoni Moda", Didot, Georgia, serif'; for (const [y, r] of [[.075, Math.PI], [.955, 0]]) { x.save(); x.translate(w / 2, H * y); x.rotate(r); x.fillText('Wild Ice', 0, r ? 60 : 0); x.restore(); } });
   const paint = add(new T.PlaneGeometry(RINK.hx * 1.86, RINK.hz * 1.86).rotateX(-Math.PI / 2).translate(0, .0015, 0), new T.MeshBasicMaterial({ map: ic, transparent: true, depthWrite: false, opacity: .55, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); paint.renderOrder = 1; W.pool = paint;
   W.tick = (x, z, dt) => { crowd.value = damp(crowd.value, .06, .8, dt); };
-  W.letters = [...'WILDICE'].map((c, i) => { const a = i / 7 * TAU2 + .35, x = Math.sin(a) * 9.5 * (i % 2 ? 1 : .72), z = -Math.sin(a * 2) * 9 - Math.cos(a) * 13; return { c, x, z, y: [1.3, 1.85, 1.3, 1.85, 1.3, 1.9, 1.3][i] }; });
+  W.letters = [['S', -3, 8, 1.3], ['K', -9, -7, 1.85], ['A', 1, -19, 1.3], ['T', 9, -6, 1.85], ['E', 7, 11, 1.3]].map(([c, x, z, y]) => ({ c, x, z, y })); // one lap of the rink, in order
   return WORLD.list[p] = W;
 }
 const TAU2 = 6.283185;

@@ -3,6 +3,8 @@
 'use strict';
 const T = window.THREE;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+// A value that eases in as well as out: it carries its own speed, kept in o[k], and settles without overshooting
+const ease = (o, k, a, b, w, dt) => { const x = a - b, v = o[k] || 0, j = v + w * x, e = Math.exp(-w * dt); o[k] = (v - w * j * dt) * e; return b + (x + j * dt) * e; };
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt)), wrap = a => { a = (a + Math.PI) % (Math.PI * 2); return (a < 0 ? a + Math.PI * 2 : a) - Math.PI; };
 let seed = 1; const srnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
 

@@ -1,6 +1,6 @@
 // Remembers a whole skate, so it can be played back, filmed in any shape, and drawn as a picture.
 'use strict';
-const STS = ['ice', 'step', 'air', 'spin', 'glide', 'fall'], GKS = Object.keys(GLIDES), GLIDE_NAMES = new Set(Object.values(GLIDES).map(g => g[0]));
+const STS = ['ice', 'step', 'air', 'spin', 'glide', 'fall'], GKS = Object.keys(GLIDES), GLIDE_NAMES = new Set(Object.values(GLIDES).map(g => g[0]).concat(SPIRALS.map(g => g[1])));
 class Tape {
   constructor(P) { this.P = P; this.N = 3 + 4 + 4 + 1 + 3 + BN.length * 4 + 3 + 11 + 6; this.clear(); this.bv = V(); this.q = new T.Quaternion(); this.q2 = new T.Quaternion(); }
   clear() { this.f = []; this.t = []; this.ev = []; this.now = 0; }
@@ -27,7 +27,7 @@ class Tape {
   span(t, want) { // the unbroken stretch of one state around time t
     let k = this.find(t); if (this.st(k) !== want) { if (this.st(k - 2) === want) k -= 2; else if (this.st(k + 3) === want) k += 3; else return null; } let a = k, b = k; while (a > 0 && this.st(a - 1) === want) a--; while (b < this.f.length - 1 && this.st(b + 1) === want) b++; return [this.t[a], this.t[b]]; }
   moments() {
-    const M = [], L = this.length, tr = this.ev.filter(e => e.k === 'trick' && e.p), spice = n => (/Quad|Quint/.test(n) ? 1.6 : /Triple/.test(n) ? 1.3 : 1) * (/Rippon|Tano/.test(n) ? 1.25 : 1) * (/Backflip/.test(n) ? 1.7 : /Butterfly|Flying/.test(n) ? 1.4 : /Biellmann|Needle|Catch|overhead|Pancake|Haircutter|switch|Cantilever|Knee|Hydro/i.test(n) ? 1.25 : 1), seen = new Set();
+    const M = [], L = this.length, tr = this.ev.filter(e => e.k === 'trick' && e.p), spice = n => (/Quad|Quint/.test(n) ? 1.6 : /Triple/.test(n) ? 1.3 : 1) * (/Rippon|Tano/.test(n) ? 1.25 : 1) * (/Backflip/.test(n) ? 1.7 : /Butterfly|Flying/.test(n) ? 1.4 : /Biellmann|Needle|High spiral|Leg-hold|Catch|overhead|Pancake|Haircutter|switch|Cantilever|Knee|Hydro/i.test(n) ? 1.25 : 1), seen = new Set();
     const falls = []; for (let k = 1; k < this.f.length; k++) if (this.st(k) === 'fall' && this.st(k - 1) !== 'fall') falls.push(this.t[k]); const safe = (a, b) => { for (const f of falls) if (f > a && f < b + .1) b = f - .12; return b; };
     for (const e of tr) {
       const n = e.a; if (/^Combination|^Over the/.test(n)) continue; const kind = /spin$/i.test(n) ? 'spin' : GLIDE_NAMES.has(n) ? 'glide' : n === 'Twizzle' || STEPS.includes(n) ? 'step' : 'jump'; if (kind === 'step') continue;

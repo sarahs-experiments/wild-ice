@@ -21,7 +21,7 @@ class Tape {
     P.h = A[i++]; P.spd = A[i++]; P.lean = A[i++]; P.st = STS[A[i++]]; P.gk = GKS[A[i++]]; P.shake = A[i++]; S.whirl = A[i++]; P.slip = A[i++]; P.landT = A[i++]; P.stT = A[i++]; P.special = A[i++]; S.root.updateMatrixWorld(true); S.soft(dt, P.vel, snap); return k;
   }
   // Redraw the lines on the ice from frame a to frame b
-  cut(ice, a, b) { const o = this.N - 6; for (let k = Math.max(0, a); k <= b && k < this.f.length; k++) { const f = this.f[k]; for (const s of [0, 1]) { const j = o + s * 3; f[j + 2] ? ice.cut(s, f[j], f[j + 1], f[j + 2], .12) : ice.lift(s); } } }
+  cut(ice, a, b) { const o = this.N - 6; for (let k = Math.max(0, a); k <= b && k < this.f.length; k++) { const f = this.f[k]; for (const s of [0, 1]) { const j = o + s * 3; f[j + 2] ? ice.cut(s, f[j], f[j + 1], f[j + 2], this.st(k) === 'spin' ? .02 : .12) : ice.lift(s); } } }
   // ---- The editor: finds what was worth watching and cuts it to length ----
   st(k) { return STS[this.f[clamp(k, 0, this.f.length - 1)][this.N - 17 + 3]]; }
   span(t, want) { // the unbroken stretch of one state around time t

@@ -11,10 +11,10 @@ const MIR = {}, mirror = k => MIR[k] ||= (() => { const p = POSES[k], f = (a, ..
 // Ballet arms. Every shape is a curve from shoulder to fingertip: elbows lifted and soft, hands a little in front, the eyes following the leading hand
 const SIDE = [.10, .10, 1], RND = [1, .25, .25], LOWA = [1, .30, .35], UP = [1, .05, .30], shp = (hl, hr, el, er, head = [0, 0, 0], tw = 0, wr = .28) => ({ hl, hr, el, er, head, tw, wr }), flipS = d => shp([-d.hr[0], d.hr[1], d.hr[2]], [-d.hl[0], d.hl[1], d.hl[2]], d.er, d.el, [d.head[0], -d.head[1], -d.head[2]], -d.tw, d.wr);
 const ARMS = {
-  low: shp([-.125, -.290, -.215], [.125, -.290, -.215], LOWA, LOWA, [.12, .10, .03], 0, .42),           // bras bas
-  first: shp([-.090, -.020, -.395], [.090, -.020, -.395], RND, RND, [.10, .06, .03], 0, .46),            // as if holding a large ball
-  second: shp([-.612, .090, -.190], [.612, .090, -.190], SIDE, SIDE, [-.03, .10, .02], 0, .30),
-  long: shp([-.625, .140, -.145], [.625, .140, -.145], SIDE, SIDE, [-.08, -.12, -.04], 0, -.16),          // allongé: the breath at the end of a phrase
+  low: shp([-.190, -.285, -.215], [.190, -.285, -.215], LOWA, LOWA, [.12, .10, .03], 0, .42),           // bras bas
+  first: shp([-.150, .000, -.410], [.150, .000, -.410], RND, RND, [.10, .06, .03], 0, .46),            // as if holding a large ball
+  second: shp([-.625, .095, -.130], [.625, .095, -.130], SIDE, SIDE, [-.03, .10, .02], 0, .06),
+  long: shp([-.635, .160, -.045], [.635, .160, -.045], SIDE, SIDE, [-.08, -.12, -.04], 0, -.28),          // allongé: the breath at the end of a phrase
   fifth: shp([-.105, .590, -.165], [.105, .590, -.165], UP, UP, [-.16, -.14, -.05], 0, .46),
   demi: shp([-.420, -.190, -.265], [.420, -.190, -.265], SIDE, SIDE, [.06, .12, .04], 0, .24),
   offer: shp([-.350, .110, -.440], [.350, .110, -.440], [.6, .2, .7], [.6, .2, .7], [-.10, .04, 0], 0, .05),
@@ -27,7 +27,7 @@ const ARMS = {
 };
 for (const k of ['third', 'cross', 'arab', 'wave', 'sweep']) ARMS[k + 'R'] = flipS(ARMS[k + 'L']);
 // Ports de bras. Arms pass through first on the way up, open through second on the way down, and never stop between
-const OUT = ['second', 'second', 'long', 'second'], PHRASES = [['low', 'first', 'fifth', 'second'], ['long', 'waveL', 'waveR', 'demi'], ['first', 'thirdL', 'second', 'long'], ['arabL', 'second', 'arabR', 'second'], ['low', 'first', 'crossR', 'thirdR'], ['long', 'sweepL', 'fifth', 'second'], ['demi', 'heart', 'offer', 'long'], ['waveR', 'sweepR', 'crossL', 'second']];
+const OUT = ['second', 'second', 'long', 'second'], PHRASES = [['demi', 'offer', 'fifth', 'second'], ['long', 'waveL', 'waveR', 'long'], ['offer', 'thirdL', 'second', 'long'], ['arabL', 'second', 'arabR', 'second'], ['demi', 'offer', 'thirdR', 'second'], ['long', 'fifth', 'long', 'second']];
 // Arms held out to the side are home. Each phrase leaves from there and comes back
 for (let i = PHRASES.length - 1; i >= 0; i--) PHRASES.splice(i, 0, OUT);
 // The same language inside held moves. Times are in beats of the move's own breath
@@ -36,10 +36,10 @@ const HELD = { eagle: ['second', 'second', 'long', 'fifth'], ina: ['long', 'long
 const _s0 = [0, 0, 0], armPath = (key, n, L) => { const i = Math.floor(n), u = n - i, v = clamp(u - .055 * Math.sin(u * TAU), 0, 1), v2 = v * v, v3 = v2 * v, w = [-.5 * v3 + v2 - .5 * v, 1.5 * v3 - 2.5 * v2 + 1, -1.5 * v3 + 2 * v2 + .5 * v, .5 * v3 - .5 * v2], K = [key(i - 1), key(i), key(i + 1), key(i + 2)], sx = L ? -.146 : .146, h = [0, 0, 0], e = [0, 0, 0]; let r = 0; K.forEach((k, j) => { const a = L ? k.hl : k.hr, b = L ? k.el : k.er, x = a[0] - sx, y = a[1] - .142, z = a[2], l = Math.hypot(x, y, z); r += l * w[j]; h[0] += x / l * w[j]; h[1] += y / l * w[j]; h[2] += z / l * w[j]; for (let m = 0; m < 3; m++) e[m] += b[m] * w[j]; }); const l = Math.hypot(...h) || 1; r = clamp(r, .20, .52) / l; return { h: [sx + h[0] * r, .142 + h[1] * r, h[2] * r], e }; };
 const mixK = (key, n, f) => { const i = Math.floor(n), u = smooth(0, 1, n - i), a = f(key(i)), b = f(key(i + 1)); return Array.isArray(a) ? a.map((x, j) => lerp(x, b[j], u)) : lerp(a, b, u); };
 // n: where we are in the phrase. One arm leads, the other answers a moment later
-const portDeBras = (key, n, lead = .12) => { const s = Math.sin(n * 1.5708) * lead, a = armPath(key, n + s, 1), b = armPath(key, n - s, 0); return { hl: a.h, hr: b.h, el: a.e, er: b.e, head: mixK(key, n + .12, k => k.head), tw: mixK(key, n - .1, k => k.tw), wr: mixK(key, n - .22, k => k.wr) }; };
+const portDeBras = (key, n, lead = .03) => { const s = Math.sin(n * 1.5708) * lead, a = armPath(key, n + s, 1), b = armPath(key, n - s, 0); return { hl: a.h, hr: b.h, el: a.e, er: b.e, head: mixK(key, n + .12, k => k.head), tw: mixK(key, n - .1, k => k.tw), wr: mixK(key, n - .22, k => k.wr) }; };
 const _edge = { d: 0, nx: 0, nz: 0 };
 const GRAB_F = Skater.prototype.grab, GRAB_B = { L: ['L', -.016, -.150, -.020], R: ['L', .016, -.150, -.090] };
-const SPIRALS = [['spiralOpen', 'Open spiral'], ['spiralHold', 'Leg-hold spiral'], ['spiral', 'High spiral']];
+const SPIRALS = [['spiralHold', 'Leg-hold spiral']];
 const SPIN_ON = { sit: 'pancake', camel: 'donut', layback: 'needle', needle: 'haircut', haircut: 'layback', biellmann: 'needle' }, SPIN_DIR = { u: ['camel', 'donut'], d: ['sit', 'pancake'], l: ['layback', 'needle', 'haircut'], r: ['biellmann', 'needle'] }, GLIDE_UP = { spiral: 'charlotte', knee: 'ina', cantilever: 'eagle' }, GLIDE_DOWN = { eagle: 'cantilever' }, LOW = { knee: 1, cantilever: 1, hydro: 1 };
 const STEPS = ['Mohawk', 'Rocker', 'Choctaw', 'Counter', 'Bracket'];
 class Player {
@@ -124,7 +124,7 @@ class Player {
     if ((!IN.spin && !IN.step && !IN.glide && this.stT > .55) || this.energy <= 0) { const y = this.h + this.face; this.h = this.h0; this.face = wrap(y - this.h); this.go('ice'); this.spd = 5.4; this.landT = .1; this.landQ = 1; if (IN.jump) this.landT = .5; if (this.nPos >= 3) { this.add('Combination spin', 170 * this.nPos + (this.feet > 1 ? 260 : 0), 1); } }
   }
   glideIn() { this.wantG = 0; const k = { n: 'spiral', u: 'charlotte', d: 'hydro', l: 'ina', r: 'eagle' }[this.dir()]; this.go('glide'); this.setGlide(IN.step ? (Math.abs(IN.x) > .5 ? 'cantilever' : 'knee') : k); this.dirWas = this.dir(); this.wantL = 0; this.bal = rnd(-.12, .12); this.balV = 0; this.hold = Math.abs(IN.x) > .3; this.spd = Math.max(this.spd, 6.5); GAME.cb.sfx?.('whoosh'); }
-  setGlide(k) { this.gk = k; this.gkT = 0; this.gd = 0; if (k === 'spiral') this.sv = ((this.sv ?? -1) + 1) % SPIRALS.length; /* each spiral is the next of the three */ this.add(k === 'spiral' ? SPIRALS[this.sv][1] : GLIDES[k][0], 230 * GLIDES[k][1], 1); (this.kinds.glides ||= {})[k] = 1; }
+  setGlide(k) { this.gk = k; this.gkT = 0; this.gd = 0; if (k === 'spiral') this.sv = ((this.sv ?? -1) + 1) % SPIRALS.length; this.add(k === 'spiral' ? SPIRALS[this.sv][1] : GLIDES[k][0], 230 * GLIDES[k][1], 1); (this.kinds.glides ||= {})[k] = 1; }
   sGlide(dt) {
     const g = GLIDES[this.gk], raw = IN.x; if (this.hold && Math.abs(raw) < .3) this.hold = false; if (this.hold) IN.x = 0; /* the direction that chose the pose does not count as steering until it is let go */ this.turn(dt, this.gk === 'hydro' ? 1.15 : .75); this.spd = Math.max(5, this.spd - .28 * dt); const fw = { eagle: Math.PI / 2, cantilever: Math.PI / 2, ina: .25 }[this.gk] || 0; this.face += wrap(fw - this.face) * (1 - Math.exp(-9 * dt)); this.gkT += dt; this.gd += this.spd * dt; if (this.gk === 'knee' && this.gd > 15) this.kinds.knee = 1; const dy = IN.y > .5 || IN.feet ? 'u' : IN.y < -.5 || IN.hard ? 'd' : 'n'; if (dy !== this.dyW) { this.dyW = dy; if (this.gkT > .35 && dy !== 'n') { const nk = dy === 'u' ? GLIDE_UP[this.gk] || 'spiral' : GLIDE_DOWN[this.gk] || 'knee'; if (nk !== this.gk) { this.setGlide(nk); GAME.cb.sfx?.('edge'); } } } this.tick(this.spd * dt * 27 * g[1]);
     const grow = .55 + this.stT * .55; this.balV += (this.bal * 2.6 * grow + Math.sin(this.stT * 2.3 + this.ph) * .55 * grow + IN.x * 4.6) * dt; IN.x = raw; this.balV *= Math.exp(-1.5 * dt); this.bal += this.balV * dt; if (Math.abs(this.bal) > 1) return this.crash(1);

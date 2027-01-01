@@ -2,13 +2,13 @@
 'use strict';
 const STS = ['ice', 'step', 'air', 'spin', 'glide', 'fall'], GKS = Object.keys(GLIDES), GLIDE_NAMES = new Set(Object.values(GLIDES).map(g => g[0]).concat(SPIRALS.map(g => g[1])));
 class Tape {
-  constructor(P) { this.P = P; this.N = 3 + 4 + 4 + 1 + 3 + BN.length * 4 + 3 + 11 + 6; this.clear(); this.bv = V(); this.q = new T.Quaternion(); this.q2 = new T.Quaternion(); }
+  constructor(P) { this.P = P; this.N = 3 + 4 + 4 + 1 + 3 + BT.length * 4 + 8 + 3 + 11 + 6; this.clear(); this.bv = V(); this.q = new T.Quaternion(); this.q2 = new T.Quaternion(); }
   clear() { this.f = []; this.t = []; this.ev = []; this.now = 0; }
   get length() { return this.t.length ? this.t[this.t.length - 1] : 0; }
   mark(k, a, b, p) { this.ev.push({ t: this.now, k, a, b, p }); }
   add(dt) { // at most sixty frames a second
     this.now += dt; if (this.t.length && this.now - this.length < 1 / 62) return; const P = this.P, S = P.sk, a = new Float32Array(this.N); let i = 0; const v3 = v => { a[i++] = v.x; a[i++] = v.y; a[i++] = v.z; }, q4 = q => { a[i++] = q.x; a[i++] = q.y; a[i++] = q.z; a[i++] = q.w; };
-    v3(S.root.position); q4(S.root.quaternion); q4(S.spin.quaternion); a[i++] = S.spin.position.y; v3(S.b.hips.position); for (const n of BN) q4(S.b[n].quaternion); v3(P.vel);
+    v3(S.root.position); q4(S.root.quaternion); q4(S.spin.quaternion); a[i++] = S.spin.position.y; v3(S.b.hips.position); for (const n of BT) q4(S.b[n].quaternion); for (const k of [0, 1]) { v3(S.sh[k]); a[i++] = S.st2[k]; } v3(P.vel);
     for (const x of [P.h, P.spd, P.lean, STS.indexOf(P.st), GKS.indexOf(P.gk), P.shake, S.whirl || 0, P.slip, P.landT, P.stT, P.special]) a[i++] = x;
     for (const n of ['L', 'R']) { P.blade(n, this.bv); const on = P.st !== 'air' && P.st !== 'fall' && this.bv.y < .055; a[i++] = this.bv.x; a[i++] = this.bv.z; a[i++] = on ? 1 + Math.abs(P.lean) * 1.2 + P.slip * 2.5 : 0; } this.f.push(a); this.t.push(this.now);
   }
@@ -17,7 +17,7 @@ class Tape {
   show(t, dt, snap) {
     const k = this.find(t), A = this.f[k], B = this.f[Math.min(k + 1, this.f.length - 1)], t0 = this.t[k], t1 = this.t[Math.min(k + 1, this.t.length - 1)], u = t1 > t0 ? clamp((t - t0) / (t1 - t0), 0, 1) : 0, P = this.P, S = P.sk; let i = 0;
     const v3 = v => { v.set(lerp(A[i], B[i], u), lerp(A[i + 1], B[i + 1], u), lerp(A[i + 2], B[i + 2], u)); i += 3; }, q4 = q => { q.set(A[i], A[i + 1], A[i + 2], A[i + 3]); this.q2.set(B[i], B[i + 1], B[i + 2], B[i + 3]); q.slerp(this.q2, u); i += 4; };
-    v3(S.root.position); q4(S.root.quaternion); q4(S.spin.quaternion); S.spin.position.y = lerp(A[i], B[i], u); i++; v3(S.b.hips.position); for (const n of BN) q4(S.b[n].quaternion); v3(P.vel); P.pos.copy(S.root.position);
+    v3(S.root.position); q4(S.root.quaternion); q4(S.spin.quaternion); S.spin.position.y = lerp(A[i], B[i], u); i++; v3(S.b.hips.position); for (const n of BT) q4(S.b[n].quaternion); for (const k of [0, 1]) { const n = 'LR'[k], A = S.b['arm' + n], F = S.b['fore' + n], H = S.b['hand' + n]; v3(A.position); const K = lerp(this.f[this.find(t)][i], B[i], u); i++; F.position.copy(F.rest).sub(A.rest).multiplyScalar(K); H.position.copy(H.rest).sub(F.rest).multiplyScalar(K); } S.flex(); v3(P.vel); P.pos.copy(S.root.position);
     P.h = A[i++]; P.spd = A[i++]; P.lean = A[i++]; P.st = STS[A[i++]]; P.gk = GKS[A[i++]]; P.shake = A[i++]; S.whirl = A[i++]; P.slip = A[i++]; P.landT = A[i++]; P.stT = A[i++]; P.special = A[i++]; S.root.updateMatrixWorld(true); S.soft(dt, P.vel, snap); return k;
   }
   // Redraw the lines on the ice from frame a to frame b

@@ -6,6 +6,12 @@ const KEYS = (() => {
   // The check-out: rotation is stopped by opening the arms, the free leg sweeps through and back, and she holds the edge, tall and still
   const out = mk({ arch: .016, hip: [.03, .900, .05], tor: [.20, -.12, .02], head: [-.02, -.30, -.04], hl: [-.630, .175, -.060], hr: [.610, .150, -.190], ...STR, fl: FL(64, 14, .995, 46, 30), el: [.1, .1, 1], er: [.1, .1, 1], wr: -.10 });
   return {
+    // The first half of an Axel: off the left foot as if climbing a stair, free knee up and through, the other leg long beneath her, arms lifted. Times run from leaving the ice to pulling in
+    stepup: { at: [
+      [0, mk({ hip: [0, .930, .02], tor: [.12, 0, 0], head: [.02, 0, 0], hl: [-.330, -.060, -.300], hr: [.330, -.060, -.300], fl: FL(6, 2, .97, 40, 8), fr: [1, -22, 4, .78, 38, 10], wr: .2 })],
+      [.34, mk({ hip: [0, .965, -.01], tor: [.05, .04, 0], head: [-.04, 0, 0], hl: [-.270, .160, -.440], hr: [.290, .140, -.420], fl: FL(16, 4, .985, 52, 10), fr: [1, -62, 5, .66, 34, 10], wr: .3 })],
+      [.74, mk({ arch: .012, hip: [0, .975, -.02], tor: [-.02, .08, 0], head: [-.08, .06, 0], hl: [-.290, .330, -.400], hr: [.310, .310, -.390], fl: FL(25, 6, .995, 60, 14), fr: [1, -74, 5, .62, 30, 10], wr: .34 })],
+      [1, mk({ arch: .008, hip: [0, .972, -.01], tor: [-.02, .10, 0], head: [-.03, .14, 0], hl: [-.240, .240, -.400], hr: [.250, .220, -.390], fl: FL(14, 2, .99, 62, 8), fr: [1, -48, 0, .80, 44, 8], wr: .36 })]] },
     checkJ: { at: [
       [0, V(out, { arch: .006, hip: [.02, .850, .05], tor: [.30, .02, 0], head: [.12, -.04, 0], hl: [-.240, .020, -.440], hr: [.220, .030, -.440], fl: FL(6, 10, .90, 40, 20), wr: .25 })],
       [.24, V(out, { arch: .008, hip: [.03, .800, .07], tor: [.34, -.04, 0], head: [.14, -.10, 0], hl: [-.500, .050, -.330], hr: [.470, .050, -.350], fl: FL(28, 16, .93, 42, 26), wr: .16 })],
